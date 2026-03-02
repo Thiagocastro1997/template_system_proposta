@@ -5,14 +5,13 @@ let mx = 0, my = 0, hx = 0, hy = 0;
 
 document.addEventListener('mousemove', e => {
     mx = e.clientX; my = e.clientY;
-    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+    if (dot) { dot.style.left = mx + 'px'; dot.style.top = my + 'px'; }
 });
 
 (function animHalo() {
     hx += (mx - hx) * 0.065;
     hy += (my - hy) * 0.065;
-    halo.style.left = hx + 'px';
-    halo.style.top = hy + 'px';
+    if (halo) { halo.style.left = hx + 'px'; halo.style.top = hy + 'px'; }
     requestAnimationFrame(animHalo);
 })();
 
@@ -23,7 +22,11 @@ function glow(e, el) {
     el.style.setProperty('--cy', (e.clientY - r.top) + 'px');
 }
 
-/* ── SMOOTH SCROLL (LENIS) ───────────────────────── */
+/* ── GSAP SETUP ──────────────────────────────── */
+// Register FIRST before creating Lenis
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── LENIS SMOOTH SCROLL ─────────────────────── */
 const lenis = new Lenis({
     orientation: 'horizontal',
     gestureOrientation: 'vertical',
@@ -32,26 +35,50 @@ const lenis = new Lenis({
     lerp: 0.08,
 });
 
-// Elements that need internal vertical scrolling
-document.querySelectorAll('.hero, .section').forEach(el => {
-    // Add attr if it can scroll vertically
-    el.addEventListener('pointerenter', () => {
-        if (el.scrollHeight > el.clientHeight) {
-            el.setAttribute('data-lenis-prevent', 'true');
-        } else {
-            el.removeAttribute('data-lenis-prevent');
-        }
-    });
-});
-
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((time) => { lenis.raf(time * 1000); });
 gsap.ticker.lagSmoothing(0);
 
-/* ── GSAP SETUP ─────────────────────────────── */
-gsap.registerPlugin(ScrollTrigger);
+/* ── SECTIONS & NEXT BUTTON ──────────────────── */
+const sectionsList = ['hero', 'sec-poc', 'sec01', 'sec02', 'sec03', 'sec04', 'sec05'];
+let currentSectionIndex = 0;
+const btnNext = document.getElementById('btn-next');
 
-// AOS (Horizontal Reveal)
+// Always visible and clickable
+if (btnNext) {
+    btnNext.style.opacity = '1';
+    btnNext.style.pointerEvents = 'auto';
+
+    btnNext.addEventListener('click', () => {
+        // Guard: prevent clicking while already animating
+        if (btnNext.dataset.animating === 'true') return;
+
+        const nextIdx = Math.min(currentSectionIndex + 1, sectionsList.length - 1);
+        if (nextIdx === currentSectionIndex) return; // already on last
+
+        const targetX = nextIdx * window.innerWidth;
+
+        // Update index immediately so rapid clicks don't stack
+        currentSectionIndex = nextIdx;
+        btnNext.dataset.animating = 'true';
+
+        lenis.stop();
+
+        gsap.to(document.body, {
+            scrollLeft: targetX,
+            duration: 1.2,
+            ease: 'power2.inOut',
+            onUpdate: () => ScrollTrigger.update(),
+            onComplete: () => {
+                lenis.start();
+                btnNext.dataset.animating = 'false';
+                // Let onToggle handle button visibility naturally
+            }
+        });
+    });
+}
+
+/* ── AOS REVEAL ──────────────────────────────── */
 document.querySelectorAll('.aos').forEach(el => {
     ScrollTrigger.create({
         trigger: el,
@@ -61,7 +88,7 @@ document.querySelectorAll('.aos').forEach(el => {
     });
 });
 
-// Hero Parallax
+/* ── HERO PARALLAX ───────────────────────────── */
 gsap.to('.hero-content', {
     x: () => window.innerWidth * 0.25,
     opacity: 0,
@@ -87,11 +114,11 @@ gsap.to('.hero-arch', {
     }
 });
 
-// Header Scrolled Status
+/* ── HEADER SCROLLED STATE ───────────────────── */
 ScrollTrigger.create({
     trigger: ".hero",
     horizontal: true,
-    start: "right 95%", // At the end of hero
+    start: "right 95%",
     onEnter: () => {
         document.body.classList.add('scrolled');
         const header = document.getElementById('site-header');
@@ -104,41 +131,7 @@ ScrollTrigger.create({
     }
 });
 
-// Progress Dots
-const sectionsList = ['hero', 'sec-poc', 'sec01', 'sec02', 'sec03', 'sec04', 'sec05'];
-// Global Next Button
-let currentSectionIndex = 0;
-const btnNext = document.getElementById('btn-next');
-
-if (btnNext) {
-    btnNext.addEventListener('click', (e) => {
-        e.preventDefault();
-
-        let activeIdx = 0;
-        const vw = window.innerWidth;
-
-        for (let i = 0; i < sectionsList.length; i++) {
-            const sec = document.getElementById(sectionsList[i]);
-            if (sec) {
-                const rect = sec.getBoundingClientRect();
-                if (rect.left <= vw * 0.5 && rect.right > vw * 0.5) {
-                    activeIdx = i;
-                    break;
-                }
-            }
-        }
-
-        if (activeIdx < sectionsList.length - 1) {
-            const nextSec = document.getElementById(sectionsList[activeIdx + 1]);
-            if (nextSec) {
-                const targetX = nextSec.getBoundingClientRect().left + window.scrollX;
-                lenis.scrollTo(targetX, { duration: 1.5, force: true });
-            }
-        }
-    });
-}
-
-// Progress Dots & Section Tracking
+/* ── PROGRESS DOTS & SECTION TRACKING ───────── */
 sectionsList.forEach((id, i) => {
     const sec = document.getElementById(id);
     if (!sec) return;
@@ -149,34 +142,31 @@ sectionsList.forEach((id, i) => {
         start: "left center",
         end: "right center",
         onToggle: self => {
-            const dot = document.querySelector(`.pdot[data-s="${i}"]`);
+            const pdot = document.querySelector(`.pdot[data-s="${i}"]`);
             if (self.isActive) {
-                if (dot) dot.classList.add('active');
+                if (pdot) pdot.classList.add('active');
                 currentSectionIndex = i;
 
-                // Show/hide button logic
                 if (btnNext) {
-                    // Hide on the last section or when moving beyond intended scope
                     if (i === sectionsList.length - 1) {
-                        btnNext.classList.remove('active');
                         btnNext.style.opacity = '0';
+                        btnNext.style.pointerEvents = 'none';
                     } else {
-                        btnNext.classList.add('active');
                         btnNext.style.opacity = '1';
+                        btnNext.style.pointerEvents = 'auto';
                     }
                 }
             } else {
-                if (dot) dot.classList.remove('active');
+                if (pdot) pdot.classList.remove('active');
             }
         }
     });
 });
 
-// Workflow Grid Stagger
+/* ── WORKFLOW GRID STAGGER ───────────────────── */
 const wfGrid = document.querySelector('.workflow-grid');
 if (wfGrid) {
-    const wfItems = wfGrid.querySelectorAll('.workflow-item, .workflow-arrow');
-    gsap.from(wfItems, {
+    gsap.from(wfGrid.querySelectorAll('.workflow-item, .workflow-arrow'), {
         scrollTrigger: {
             trigger: wfGrid,
             horizontal: true,
@@ -191,11 +181,10 @@ if (wfGrid) {
     });
 }
 
-// Timeline Stagger
+/* ── TIMELINE STAGGER ────────────────────────── */
 const timelineContainer = document.querySelector('.timeline-container');
 if (timelineContainer) {
-    const tlItems = timelineContainer.querySelectorAll('.timeline-item');
-    gsap.from(tlItems, {
+    gsap.from(timelineContainer.querySelectorAll('.timeline-item'), {
         scrollTrigger: {
             trigger: timelineContainer,
             horizontal: true,

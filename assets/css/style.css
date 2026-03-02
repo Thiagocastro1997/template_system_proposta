@@ -75,19 +75,17 @@ body {
     height: 100vh;
     flex-shrink: 0;
     overflow-y: auto;
-    /* Content that spills vertically will scroll inside the section */
     overflow-x: hidden;
     display: flex;
-    /* Removed align-items: center to prevent clipping tall content */
+    align-items: center;
+    /* Center horizontally/vertically for hero/footer */
     padding: 0;
     box-sizing: border-box;
 }
 
 .hero>*,
-.section>*,
 .footer>* {
     margin: auto 0;
-    /* Fallback safe centering */
 }
 
 .hero {
@@ -628,16 +626,18 @@ body.scrolled .hero-ambient {
     position: relative;
     border-left: 1px solid var(--border);
     /* Horizontal separation */
-    padding: 120px 40px;
+    padding: 100px 40px;
     overflow-y: auto;
     overflow-x: hidden;
     background: var(--void);
+    align-items: flex-start;
+    /* Prevents top clipping */
 }
 
 .section-inner {
     max-width: 1100px;
-    margin: auto;
-    /* Vertically and horizontally center */
+    margin: 0 auto;
+    /* Vertically DO NOT center to avoid clip, just push horizontal */
     width: 100%;
     position: relative;
     z-index: 10;
@@ -1547,12 +1547,11 @@ body.scrolled .hero-ambient {
     z-index: 100;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s;
-    pointer-events: none;
     overflow: hidden;
 }
 
 .btn-next-page.active {
-    pointer-events: auto;
+    opacity: 1;
 }
 
 .btn-next-page:hover {
