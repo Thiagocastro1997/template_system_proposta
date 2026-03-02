@@ -78,10 +78,20 @@ body {
     /* Content that spills vertically will scroll inside the section */
     overflow-x: hidden;
     display: flex;
-    align-items: center;
-    /* Center vertically */
-    padding: 40px;
+    /* Removed align-items: center to prevent clipping tall content */
+    padding: 0;
     box-sizing: border-box;
+}
+
+.hero>*,
+.section>*,
+.footer>* {
+    margin: auto 0;
+    /* Fallback safe centering */
+}
+
+.hero {
+    padding: 40px;
 }
 
 .footer {
@@ -238,13 +248,29 @@ body {
     padding: 8px 20px;
     gap: 8px;
     border: 1px solid rgba(74, 123, 199, 0.3);
-    transition: color .25s, background .25s, box-shadow .25s, transform .25s;
+    transition: color .25s, box-shadow .25s, transform .25s;
+    overflow: hidden;
+}
+
+.header-cta::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(74, 123, 199, 0.15), transparent);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: -1;
+}
+
+.header-cta-wrapper:hover .header-cta::before {
+    transform: translateX(200%);
 }
 
 .header-cta-wrapper:hover .header-cta {
-    color: #2A397E;
-    background-color: rgba(74, 123, 199, 0.05);
-    box-shadow: 0 0 18px rgba(74, 123, 199, 0.15);
+    color: #4A7BC7;
+    box-shadow: 0 0 24px rgba(74, 123, 199, 0.2);
 }
 
 .header-cta .icon-wrapper {
@@ -600,15 +626,19 @@ body.scrolled .hero-ambient {
 ════════════════════════════════════════ */
 .section {
     position: relative;
-    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    /* Horizontal separation */
     padding: 120px 40px;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
     background: var(--void);
 }
 
 .section-inner {
     max-width: 1100px;
-    margin: 0 auto;
+    margin: auto;
+    /* Vertically and horizontally center */
+    width: 100%;
     position: relative;
     z-index: 10;
 }

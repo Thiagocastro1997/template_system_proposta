@@ -111,11 +111,28 @@ let currentSectionIndex = 0;
 const btnNext = document.getElementById('btn-next');
 
 if (btnNext) {
-    btnNext.addEventListener('click', () => {
-        if (currentSectionIndex < sectionsList.length - 1) {
-            const nextSec = document.getElementById(sectionsList[currentSectionIndex + 1]);
+    btnNext.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        let activeIdx = 0;
+        const vw = window.innerWidth;
+
+        for (let i = 0; i < sectionsList.length; i++) {
+            const sec = document.getElementById(sectionsList[i]);
+            if (sec) {
+                const rect = sec.getBoundingClientRect();
+                if (rect.left <= vw * 0.5 && rect.right > vw * 0.5) {
+                    activeIdx = i;
+                    break;
+                }
+            }
+        }
+
+        if (activeIdx < sectionsList.length - 1) {
+            const nextSec = document.getElementById(sectionsList[activeIdx + 1]);
             if (nextSec) {
-                lenis.scrollTo(nextSec, { offset: 0, duration: 1.2 });
+                const targetX = nextSec.getBoundingClientRect().left + window.scrollX;
+                lenis.scrollTo(targetX, { duration: 1.5, force: true });
             }
         }
     });
