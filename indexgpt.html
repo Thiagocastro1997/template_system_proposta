@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="description"
+        content="A revolução da escrita. Precisão absoluta com tecnologia de ponta e luxo minimalista." />
+    <title>Elegance - A precisão redefinida</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- GSAP & Lenis para animações ultra-fluidas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+
+    <!-- Configuração fiel ao Design System do Thiago -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        stoneBg: '#EAEAE5',
+                        stoneDark: '#1C1C1C',
+                        glow: 'rgba(255, 255, 255, 0.8)',
+                    },
+                    animation: {
+                        'float': 'float 8s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' }
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(255,255,255,0.2)' },
+                            '50%': { boxShadow: '0 0 30px rgba(255,255,255,0.6)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #EAEAE5;
+            color: #1C1C1C;
+        }
+
+        /* Utilidade de Blur Animado para a entrada */
+        .blur-reveal {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(20px);
+        }
+
+        /* Glassmorphism do Design System */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        /* Efeito de Beam original do Design System */
+        .beam-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .beam-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.5), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.5s ease;
+        }
+
+        .beam-btn:hover::after {
+            left: 150%;
+            transition: all 0.8s ease;
+        }
+
+        /* Sombras suaves e realistas da caneta */
+        .pen-shadow {
+            filter: drop-shadow(0px 30px 40px rgba(0, 0, 0, 0.15)) drop-shadow(0px 10px 15px rgba(0, 0, 0, 0.1));
+        }
+
+        /* Text Stroke para tipografia vazada */
+        .text-stroke-dark {
+            color: transparent;
+            -webkit-text-stroke: 1.5px #1C1C1C;
+        }
+
+        /* Ajuste do vídeo para blending perfeito */
+        .bg-blend-video {
+            opacity: 0.15;
+            filter: grayscale(100%);
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-stoneDark selection:text-white">
+
+    <!-- 1. Background com Vídeo MP4 Parallax -->
+    <div id="video-wrapper" class="fixed inset-0 z-0 w-full h-full pointer-events-none transform origin-center">
+        <!-- Overlay superior para garantir brilho do fundo System (stoneBg: #EAEAE5) -->
+        <div class="absolute inset-0 bg-[#EAEAE5] z-0"></div>
+
+        <video autoplay muted loop playsinline
+            class="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover bg-blend-video z-10 scale-105"
+            id="bg-video">
+            <source src="raw_files/Camera_movement_on_pen_tip_delpmaspu_.mp4" type="video/mp4">
+        </video>
+
+        <!-- Gradiente Overlay para legibilidade e mesclagem Apple-style -->
+        <div
+            class="absolute inset-0 bg-gradient-to-r from-[#EAEAE5] via-[#EAEAE5]/80 to-[#EAEAE5] z-20 mix-blend-normal opacity-80 backdrop-blur-[2px]">
+        </div>
+    </div>
+
+    <!-- Container Principal do Conteúdo -->
+    <main id="main-content" class="relative z-10 w-full overflow-hidden">
+
+        <!-- Header minimalista do sistema -->
+        <header
+            class="fixed top-0 w-full z-50 p-6 flex justify-between items-center mix-blend-difference intro-element opacity-0 translate-y-[-20px]">
+            <div class="text-white font-bold tracking-tighter text-xl cursor-default">
+                Elegance.
+            </div>
+            <div class="text-white text-xs font-mono tracking-widest uppercase">
+                Edição Limitada
+            </div>
+        </header>
+
+        <!-- 2. HERO SECTION -->
+        <section
+            class="relative min-h-screen w-full max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 items-center lg:gap-8 pt-24 pb-12 border-x border-stone-300">
+
+            <!-- Linhas de Grid Verticais (Detalhe estético do Design System) -->
+            <div class="absolute inset-0 pointer-events-none grid grid-cols-1 md:grid-cols-12 gap-0 z-0 h-full w-full">
+                <div class="hidden lg:block md:col-span-3 border-r border-stone-300/40 h-full"></div>
+                <div class="hidden lg:block md:col-span-6 border-r border-stone-300/40 h-full"></div>
+                <div class="hidden lg:block md:col-span-3 h-full"></div>
+            </div>
+
+            <!-- ESQUERDA: Texto e Botões -->
+            <div class="col-span-1 lg:col-span-7 flex flex-col justify-center z-20 pt-10 lg:pt-0">
+                <div class="relative">
+                    <span
+                        class="intro-element text-xs font-mono uppercase tracking-widest text-stone-500 mb-6 block border-l border-stone-400 pl-4 py-1">
+                        A Nova Arquitetura da Escrita
+                    </span>
+
+                    <h1
+                        class="text-5xl md:text-7xl lg:text-[7.5rem] font-semibold tracking-tighter leading-[0.9] mb-8 text-stoneDark">
+                        <div class="overflow-hidden"><span class="title-line inline-block blur-reveal">Precisão</span>
+                        </div>
+                        <div class="overflow-hidden"><span
+                                class="title-line inline-block blur-reveal text-stroke-dark">Absoluta.</span></div>
+                    </h1>
+
+                    <p
+                        class="intro-element text-stone-600 text-lg md:text-xl max-w-md lg:max-w-lg mb-12 leading-relaxed font-light blur-reveal">
+                        Uma fusão perfeita entre engenharia de ponta e materialidade orgânica. O fluxo da tecnologia
+                        moldado para acompanhar a velocidade dos seus pensamentos.
+                    </p>
+
+                    <div class="intro-element flex flex-col sm:flex-row items-center gap-6 blur-reveal">
+                        <!-- Botão Primário -->
+                        <button
+                            class="magnetic-btn beam-btn w-full sm:w-auto bg-stoneDark text-white px-8 py-5 rounded-full text-sm font-medium shadow-xl hover:shadow-[0_15px_30px_rgba(28,28,28,0.2)] transition-shadow flex justify-center items-center gap-3">
+                            <span>Comprar Agora</span>
+                            <iconify-icon class="text-lg translate-x-0 group-hover:translate-x-1 transition-transform"
+                                icon="solar:arrow-right-linear"></iconify-icon>
+                        </button>
+
+                        <!-- Botão Secundário -->
+                        <a href="#explore"
+                            class="magnetic-btn w-full sm:w-auto glass-panel px-8 py-5 rounded-full text-sm font-medium text-stoneDark hover:bg-white transition-all flex justify-center items-center gap-3">
+                            Explorar <iconify-icon class="text-lg animate-bounce" style="animation-duration: 2s;"
+                                icon="solar:arrow-down-linear"></iconify-icon>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DIREITA: Imagem da Caneta e Profundidade -->
+            <div
+                class="col-span-1 lg:col-span-5 h-[60vh] lg:h-full relative flex items-center justify-center z-20 mt-12 lg:mt-0">
+
+                <!-- Glow effects ambientais atras da caneta -->
+                <div class="absolute w-[300px] h-[300px] bg-white/50 rounded-full blur-[80px] pointer-events-none">
+                </div>
+
+                <!-- Container Parallax Principal para a imagem -->
+                <div id="pen-wrapper" class="relative w-full h-full flex items-center justify-center">
+                    <img src="raw_files/Whisk_mgokzdnmvgnmrzmz0ynwqmytgzmkrtlxgtn00so (1).png" alt="Elegance Pen"
+                        id="pen-image"
+                        class="absolute max-w-[80%] lg:max-w-[130%] h-auto object-contain rotate-[-15deg] pen-shadow animate-float blur-reveal will-change-transform"
+                        loading="eager" />
+                </div>
+
+                <!-- Badge Flutuante Deslocado -->
+                <div id="tech-badge"
+                    class="absolute bottom-[10%] right-[0%] lg:right-[-10%] glass-panel rounded-2xl p-4 shadow-2xl blur-reveal z-30">
+                    <div class="flex items-center gap-3">
+                        <iconify-icon icon="solar:magic-stick-3-linear"
+                            class="text-stoneDark text-2xl animate-spin-slow"></iconify-icon>
+                        <div>
+                            <span class="block text-xs font-bold uppercase tracking-widest text-stoneDark">Titanium
+                                Core</span>
+                            <span class="block text-[0.65rem] font-mono text-stone-500">Distribuição perfeita de
+                                peso</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Seção de Espaçamento para o Scroll Parallax ser sentido e apreciado -->
+        <section id="explore"
+            class="min-h-screen bg-[#EAEAE5] relative z-20 border-t border-stone-300 border-x max-w-[1400px] mx-auto px-6 py-32 flex flex-col items-center justify-center text-center">
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mb-6 block">01 / Motion Fluid</span>
+            <h2 class="text-4xl md:text-6xl font-medium tracking-tight text-stoneDark mb-8 max-w-3xl">Design em
+                movimento.<br>Experimente o fluxo.</h2>
+            <p class="text-stone-500 font-mono text-sm max-w-lg mb-16">A engenharia por trás da experiência de escrita
+                mais suave já construída funde-se perfeitamente com interações tecnológicas fluídas.</p>
+            <div class="glass-panel w-16 h-16 rounded-full flex items-center justify-center">
+                <div class="w-1 h-1 bg-stoneDark rounded-full animate-ping"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Integração das Animações via JS -->
+    <script>
+        // Registrar ScrollTrigger do GSAP
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Inicializar Lenis (Smooth Scroll - Efeito Apple)
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true,
+            smoothTouch: false,
+        });
+
+        // Loop de renderização do Lenis e GSAP
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Conectar GSAP Ticker com Lenis para sincronia perfeita
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000)
+        });
+        gsap.ticker.lagSmoothing(0, 0);
+
+        // --- Animações de Inicialização (On Load) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+            // Animação Header
+            tl.to('.intro-element', {
+                opacity: 1,
+                y: 0,
+                duration: 1.2,
+                stagger: 0.1
+            }, 0.2);
+
+            // Título Principal com Blur Effect Realista
+            tl.to('.title-line', {
+                y: 0,
+                opacity: 1,
+                filter: "blur(0px)",
+                duration: 1.5,
+                stagger: 0.15
+            }, 0.3);
+
+            // Elementos visuais da direita
+            tl.to(['#pen-image', '#tech-badge'], {
+                y: 0,
+                opacity: 1,
+                filter: "blur(0px)",
+                duration: 1.5,
+                stagger: 0.2
+            }, 0.6);
+        });
+
+        // --- Efeitos Baseados em Scroll (ScrollTrigger) ---
+
+        // 1. Parallax sutil no vídeo de fundo inteiro
+        gsap.to("#video-wrapper", {
+            yPercent: 15,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "bottom top",
+                scrub: true,
+                invalidateOnRefresh: true
+            }
+        });
+
+        // 2. Parallax reverso elegante independente na caneta principal
+        gsap.to("#pen-image", {
+            yPercent: -20,
+            rotation: -5,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".min-h-screen",
+                start: "top top",
+                end: "bottom top",
+                scrub: 1.5 // Atrasa um pouco para efeito "flutuante" premium
+            }
+        });
+
+        // 3. Parallax sutil nos textos (Título sai mais rápido da tela - Apple Style)
+        gsap.to(".title-line", {
+            y: -80,
+            opacity: 0.3,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".min-h-screen",
+                start: "top top",
+                end: "bottom top",
+                scrub: 1
+            }
+        });
+
+        // --- Micro-Interações Premium (Botões Magnéticos) ---
+        const magneticElements = document.querySelectorAll('.magnetic-btn');
+
+        magneticElements.forEach((btn) => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+
+                // Move o botão ligeiramente na direção do mouse
+                gsap.to(btn, {
+                    x: x * 0.15,
+                    y: y * 0.15,
+                    duration: 0.4,
+                    ease: "power2.out",
+                });
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                // Retorna suavemente ao centro quando o mouse sai
+                gsap.to(btn, {
+                    x: 0,
+                    y: 0,
+                    duration: 0.6,
+                    ease: "elastic.out(1, 0.3)",
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
